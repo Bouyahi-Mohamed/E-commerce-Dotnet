@@ -164,7 +164,6 @@ D:\ds dotnet\backend\project-backend\projet-API\obj\Debug\net9.0\staticwebassets
 D:\ds dotnet\backend\project-backend\projet-API\obj\Debug\net9.0\staticwebassets.build.json.cache
 D:\ds dotnet\backend\project-backend\projet-API\obj\Debug\net9.0\staticwebassets.development.json
 D:\ds dotnet\backend\project-backend\projet-API\obj\Debug\net9.0\staticwebassets.build.endpoints.json
-D:\ds dotnet\backend\project-backend\projet-API\obj\Debug\net9.0\staticwebassets.upToDateCheck.txt
 D:\ds dotnet\backend\project-backend\projet-API\obj\Debug\net9.0\projet-API.csproj.Up2Date
 D:\ds dotnet\backend\project-backend\projet-API\obj\Debug\net9.0\projet-API.dll
 D:\ds dotnet\backend\project-backend\projet-API\obj\Debug\net9.0\refint\projet-API.dll
