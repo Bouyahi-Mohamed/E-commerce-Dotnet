@@ -192,15 +192,23 @@ export default function CartList({ carts }) {
               <div className={styles["payment-summary-money"]}>${totalAfterTax}</div>
             </div>
 
-            <Link to="/orders">
-              <button
-                className={`${
-                  styles["place-order-button"]
-                } ${"button-primary"}`}
-              >
-                Place your order
-              </button>
-            </Link>
+            <button
+              className={`${
+                styles["place-order-button"]
+              } ${"button-primary"}`}
+              onClick={async () => {
+                try {
+                  await axios.post('http://localhost:5038/orders', {});
+                  alert('Order placed successfully!');
+                  window.location.href = '/orders';
+                } catch (error) {
+                  console.error('Error placing order:', error);
+                  alert('Failed to place order');
+                }
+              }}
+            >
+              Place your order
+            </button>
           </div>
         </div>
       </div>
