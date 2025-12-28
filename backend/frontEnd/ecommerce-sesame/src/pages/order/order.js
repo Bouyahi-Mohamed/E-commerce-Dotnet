@@ -1,78 +1,100 @@
 import "./orders.css";
 import { Link } from "react-router-dom";
 import Header1 from "../../components/header1/header1.js";
-function Order({ carts }) {
-  // Calculate total price
-  const total = carts.reduce(
-    (sum, item) => sum + Number(item.product.priceCents) * item.quantity,
-    0
-  );
+import { useState, useEffect } from "react";
+import axios from "axios";
+import { format } from 'date-fns';
 
-  // Handle form submission
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    // Here you can handle the form data as needed
-    alert("Form submitted!");
-  };
-  // Generate cart item list
-  const cartList = carts.map((item) => {
-    return (
-      <Link
-        to={`/cart/${item.product._id}`}
-        className="cart-row"
-        key={item._id}
-      >
-        <img src={item.product.image} alt="Product" />
-        <p>{item.product.name}</p>
-        <p>${item.product.priceCents / 100}</p>
-        <p>x{item.quantity}</p>
-      </Link>
-    );
-  });
+function Order({ carts }) {
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            setLoading(false);
+            return;
+        }
+
+        const response = await axios.get('http://localhost:5038/orders'); 
+        // Interceptor in App.js adds Authorization header if token exists using axios
+        // But to be safe/explicit or if this component runs in isolation:
+        // verify App.js interceptor is global. Yes it is.
+        setOrders(response.data);
+      } catch (error) {
+        console.error("Error fetching orders:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchOrders();
+  }, []);
+
+  if (loading) return <div>Loading orders...</div>;
+
   return (
     <>
       <Header1 carts={carts} />
-      <div className="container">
-        <div className="form-container">
-          <form id="form">
-            <div className="form-group">
-              <input type="text" name="name" placeholder="Name.." required />
-              <input type="email" name="email" placeholder="Email.." required />
-            </div>
-
-            <hr />
-            <p className="section-title">Shipping Information:</p>
-            <hr />
-
-            <div className="form-group">
-              <input type="text" name="address" placeholder="Address.." />
-              <input type="text" name="city" placeholder="City.." />
-              <input type="text" name="state" placeholder="State.." />
-              <input type="text" name="zipcode" placeholder="Zip code.." />
-              <input type="text" name="country" placeholder="Country.." />
-            </div>
-
-            <input
-              type="submit"
-              value="Continue"
-              className="button-primary orderbtn"
-              onClick={handleSubmit}
-            />
-          </form>
+      <div className="orders-main-container">
+        <div className="orders-page-header">
+           <h2>Your Orders</h2>
         </div>
-
-        <div className="summary-container">
-          <Link to="/cart" className="back-link">
-            ← Back to Cart
-          </Link>
-          <h3>Order Summary</h3>
-          <br />
-          <div className="cart-items">{cartList}</div>
-          <div className="order-totals">
-            <h5>Items: {carts.length}</h5>
-            <h5>Total: ${total / 100}</h5>
+        
+        {orders.length === 0 ? (
+           <div className="no-orders">
+             <p>No orders found.</p>
+             <Link to="/" className="button-primary">Start Shopping</Link>
+           </div>
+        ) : (
+          <div className="orders-grid">
+            {orders.map((order) => (
+              <div className="order-container" key={order._id}>
+                <div className="order-header">
+                  <div className="order-header-left">
+                    <div className="order-date">
+                      <span className="label">Order Placed:</span>
+                      <span className="value">{format(new Date(order.dateOrdered), 'MMMM dd, yyyy')}</span>
+                    </div>
+                    <div className="order-total">
+                      <span className="label">Total:</span>
+                      <span className="value">${order.totalAmount.toFixed(2)}</span>
+                    </div>
+                  </div>
+                  <div className="order-header-right">
+                    <span className="order-id">Order ID: #{order._id.substring(0, 8)}</span>
+                  </div>
+                </div>
+                
+                <div className="order-items-list">
+                  {order.orderItems.map((item) => (
+                    <div className="order-item" key={item._id}>
+                      <div className="item-image">
+                         <img src={`/${item.product.image}`} alt={item.product.name} />
+                      </div>
+                      <div className="item-details">
+                        <Link to={`/product/${item.product._id}`} className="item-name">
+                          {item.product.name}
+                        </Link>
+                        <div className="item-meta">
+                           <span>Quantity: {item.quantity}</span>
+                           <span>Price: ${(item.product.priceCents / 100).toFixed(2)}</span>
+                        </div>
+                        {item.deliveryOption && (
+                           <div className="delivery-info">
+                             Delivery: {item.deliveryOption.name}
+                           </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
-        </div>
+        )}
       </div>
     </>
   );
