@@ -12,10 +12,12 @@ function Login({ carts }) {
   // function to handle form submission
   const fetchLogin = async (e) => {
     handleSubmit(e);
+    const guestCartId = localStorage.getItem('guestCartId');
     fetch('http://localhost:5038/users/login', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Cart-ID': guestCartId || '' // Send guest cart ID for merging
       },
       body: JSON.stringify(login),
     })
@@ -24,6 +26,12 @@ function Login({ carts }) {
         console.log('Login successful:', data);
         // You can redirect the user or store the token here
         localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify({
+          userId: data.userId,
+          customerId: data.customerId,
+          username: data.username,
+          email: data.email
+        }));
         navigate('/'); // Redirect home page after login
       })
       .catch((error) => {

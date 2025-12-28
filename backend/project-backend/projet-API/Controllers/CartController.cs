@@ -20,12 +20,31 @@ namespace projet_API.Controllers
             _context = context;
         }
 
+        private string GetCartId()
+        {
+            if (User.Identity.IsAuthenticated)
+            {
+                var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                return $"user-{userId}";
+            }
+
+            // Check header
+            if (Request.Headers.TryGetValue("Cart-ID", out var headerCartId))
+            {
+                return headerCartId.ToString();
+            }
+
+            return "anonymous";
+        }
+
         [HttpGet]
         public async Task<ActionResult<IEnumerable<CartItemResponseDto>>> GetCart()
         {
-            // Cart items are OrderItems where OrderId is null
+            var cartId = GetCartId();
+
+            // Cart items are OrderItems where OrderId is null AND CartId matches
             var cartItems = await _context.OrderItems
-                .Where(oi => oi.OrderId == null)
+                .Where(oi => oi.OrderId == null && oi.CartId == cartId)
                 .Include(oi => oi.Product)
                     .ThenInclude(p => p.Category)
                 .Include(oi => oi.DeliveryOption)
@@ -38,6 +57,8 @@ namespace projet_API.Controllers
         [HttpPost]
         public async Task<ActionResult<CartItemResponseDto>> AddToCart([FromBody] AddToCartDto request)
         {
+            var cartId = GetCartId();
+
             // Parse product ID
             if (!int.TryParse(request.product, out int productId))
             {
@@ -60,7 +81,7 @@ namespace projet_API.Controllers
                 .Include(oi => oi.Product)
                     .ThenInclude(p => p.Category)
                 .Include(oi => oi.DeliveryOption)
-                .FirstOrDefaultAsync(oi => oi.ProductId == productId && oi.OrderId == null);
+                .FirstOrDefaultAsync(oi => oi.ProductId == productId && oi.OrderId == null && oi.CartId == cartId);
 
             if (existingItem != null)
             {
@@ -77,7 +98,8 @@ namespace projet_API.Controllers
                 ProductId = productId,
                 Quantity = request.quantity,
                 DeliveryOptionId = defaultDelivery?.Id,
-                OrderId = null // Null means it's in cart
+                OrderId = null, // Null means it's in cart
+                CartId = cartId
             };
 
             _context.OrderItems.Add(cartItem);
@@ -96,6 +118,8 @@ namespace projet_API.Controllers
         [HttpPatch]
         public async Task<ActionResult<CartItemResponseDto>> UpdateCartQuantity([FromBody] UpdateCartDto request)
         {
+            var cartId = GetCartId();
+
             if (!int.TryParse(request.id, out int cartItemId))
             {
                 return BadRequest("Invalid cart item ID");
@@ -105,7 +129,7 @@ namespace projet_API.Controllers
                 .Include(oi => oi.Product)
                     .ThenInclude(p => p.Category)
                 .Include(oi => oi.DeliveryOption)
-                .FirstOrDefaultAsync(oi => oi.Id == cartItemId && oi.OrderId == null);
+                .FirstOrDefaultAsync(oi => oi.Id == cartItemId && oi.OrderId == null && oi.CartId == cartId);
 
             if (cartItem == null)
             {
@@ -122,13 +146,15 @@ namespace projet_API.Controllers
         [HttpDelete]
         public async Task<ActionResult> DeleteCartItem([FromBody] DeleteCartDto request)
         {
+            var cartId = GetCartId();
+
             if (!int.TryParse(request.id, out int cartItemId))
             {
                 return BadRequest("Invalid cart item ID");
             }
 
             var cartItem = await _context.OrderItems
-                .FirstOrDefaultAsync(oi => oi.Id == cartItemId && oi.OrderId == null);
+                .FirstOrDefaultAsync(oi => oi.Id == cartItemId && oi.OrderId == null && oi.CartId == cartId);
 
             if (cartItem == null)
             {
@@ -144,6 +170,8 @@ namespace projet_API.Controllers
         [HttpPatch("delivery")]
         public async Task<ActionResult<CartItemResponseDto>> UpdateDeliveryOption([FromBody] UpdateDeliveryDto request)
         {
+            var cartId = GetCartId();
+
             if (!int.TryParse(request.id, out int cartItemId))
             {
                 return BadRequest("Invalid cart item ID");
@@ -158,7 +186,7 @@ namespace projet_API.Controllers
                 .Include(oi => oi.Product)
                     .ThenInclude(p => p.Category)
                 .Include(oi => oi.DeliveryOption)
-                .FirstOrDefaultAsync(oi => oi.Id == cartItemId && oi.OrderId == null);
+                .FirstOrDefaultAsync(oi => oi.Id == cartItemId && oi.OrderId == null && oi.CartId == cartId);
 
             if (cartItem == null)
             {

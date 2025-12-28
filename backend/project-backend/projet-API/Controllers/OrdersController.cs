@@ -33,9 +33,11 @@ namespace projet_API.Controllers
                 return Unauthorized(new { message = "Invalid authentication token" });
             }
 
-            // Get all cart items (OrderItems where OrderId is null)
+            // Get all cart items (OrderItems where OrderId is null AND CartId is "user-{id}")
+            string userCartId = $"user-{User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier).Value}";
+            
             var cartItems = await _context.OrderItems
-                .Where(oi => oi.OrderId == null)
+                .Where(oi => oi.OrderId == null && oi.CartId == userCartId)
                 .Include(oi => oi.Product)
                     .ThenInclude(p => p.Category)
                 .Include(oi => oi.DeliveryOption)

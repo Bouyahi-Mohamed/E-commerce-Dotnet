@@ -15,8 +15,45 @@ import Signup from './pages/signup/signup';
 import OrderItemDetail from './pages/OrderItemDetail/OrderItemDetail';
 // end impot pages  
 
-function App() {
+// function to generate UUID
+function generateUUID() {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        var r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+    });
+}
 
+function App() {
+    // Setup Axios interceptor to add Cart-ID header
+    useEffect(() => {
+        // Generate guest Cart-ID if not exists
+        if (!localStorage.getItem('guestCartId')) {
+            localStorage.setItem('guestCartId', `guest-${generateUUID()}`);
+        }
+
+        const interceptor = axios.interceptors.request.use(config => {
+            const token = localStorage.getItem('token');
+            const guestCartId = localStorage.getItem('guestCartId');
+            
+            // If token exists, send Authorization header. 
+            // This ensures backend sees User.Identity.IsAuthenticated = true
+            if (token) {
+                config.headers['Authorization'] = `Bearer ${token}`;
+            } else {
+                // Only send guest ID if strictly anonymous (no token)
+                config.headers['Cart-ID'] = guestCartId;
+            }
+            return config;
+        }, error => {
+            return Promise.reject(error);
+        });
+
+        return () => {
+            axios.interceptors.request.eject(interceptor);
+        };
+    }, []);
+
+    // start fetch products from backend
   // start fetch products from backend
 
  const [products, setProducts] = useState([]);

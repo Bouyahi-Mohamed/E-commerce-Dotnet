@@ -19,7 +19,7 @@ namespace project_entities
         public int? DeliveryOptionId { get; set; }
         [ForeignKey("DeliveryOptionId")]
         public DeliveryOption? DeliveryOption { get; set; }
-        
+        public string? CartId { get; set; } // Identifies which cart this belongs to (e.g. "guest-uuid" or "user-1")
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public DateTime UpdatedAt { get; set; } = DateTime.Now;
 

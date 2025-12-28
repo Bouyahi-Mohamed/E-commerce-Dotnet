@@ -64,6 +64,25 @@ namespace projet_API.Controllers
             // Generate JWT token
             var token = GenerateJwtToken(user.Id, customer.Id, user.Username);
 
+            // MERGE CART LOGIC
+            // If header "Cart-ID" is present, move items from that guest cart to "user-{id}"
+            if (Request.Headers.TryGetValue("Cart-ID", out var guestCartId))
+            {
+                string userCartId = $"user-{user.Id}";
+                var guestItems = await _context.OrderItems
+                    .Where(oi => oi.CartId == guestCartId.ToString() && oi.OrderId == null)
+                    .ToListAsync();
+                
+                if (guestItems.Any())
+                {
+                    foreach (var item in guestItems)
+                    {
+                        item.CartId = userCartId;
+                    }
+                    await _context.SaveChangesAsync();
+                }
+            }
+
             return Ok(new AuthResponseDto
             {
                 token = token,
