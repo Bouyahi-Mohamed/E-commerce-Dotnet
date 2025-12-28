@@ -1,0 +1,132 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using project_context;
+using project_entities;
+using projet_API.DTOs;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace projet_API.Controllers
+{
+    [ApiController]
+    [Route("cart")]
+    public class CartController : ControllerBase
+    {
+        private readonly DataContext _context;
+
+        public CartController(DataContext context)
+        {
+            _context = context;
+        }
+
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<CartItemResponseDto>>> GetCart()
+        {
+            // Cart items are OrderItems where OrderId is null
+            var cartItems = await _context.OrderItems
+                .Where(oi => oi.OrderId == null)
+                .Include(oi => oi.Product)
+                    .ThenInclude(p => p.Category)
+                .Include(oi => oi.DeliveryOption)
+                .ToListAsync();
+
+            var cartDtos = cartItems.Select(MapToCartItemDto).ToList();
+            return Ok(cartDtos);
+        }
+
+        [HttpPost]
+        public async Task<ActionResult<CartItemResponseDto>> AddToCart([FromBody] AddToCartDto request)
+        {
+            // Parse product ID
+            if (!int.TryParse(request.product, out int productId))
+            {
+                return BadRequest("Invalid product ID");
+            }
+
+            // Check if product exists
+            var product = await _context.Products.FindAsync(productId);
+            if (product == null)
+            {
+                return NotFound("Product not found");
+            }
+
+            // Get default delivery option (Standard)
+            var defaultDelivery = await _context.DeliveryOptions
+                .FirstOrDefaultAsync(d => d.Name == "Standard Delivery");
+
+            // Check if item already in cart
+            var existingItem = await _context.OrderItems
+                .Include(oi => oi.Product)
+                    .ThenInclude(p => p.Category)
+                .Include(oi => oi.DeliveryOption)
+                .FirstOrDefaultAsync(oi => oi.ProductId == productId && oi.OrderId == null);
+
+            if (existingItem != null)
+            {
+                // Update quantity
+                existingItem.Quantity += request.quantity;
+                existingItem.UpdatedAt = System.DateTime.Now;
+                await _context.SaveChangesAsync();
+                return Ok(MapToCartItemDto(existingItem));
+            }
+
+            // Create new cart item
+            var cartItem = new OrderItem
+            {
+                ProductId = productId,
+                Quantity = request.quantity,
+                DeliveryOptionId = defaultDelivery?.Id,
+                OrderId = null // Null means it's in cart
+            };
+
+            _context.OrderItems.Add(cartItem);
+            await _context.SaveChangesAsync();
+
+            // Reload with includes
+            var addedItem = await _context.OrderItems
+                .Include(oi => oi.Product)
+                    .ThenInclude(p => p.Category)
+                .Include(oi => oi.DeliveryOption)
+                .FirstAsync(oi => oi.Id == cartItem.Id);
+
+            return Ok(MapToCartItemDto(addedItem));
+        }
+
+        private CartItemResponseDto MapToCartItemDto(OrderItem item)
+        {
+            return new CartItemResponseDto
+            {
+                _id = item.Id.ToString(),
+                quantity = item.Quantity,
+                product = new ProductInCartDto
+                {
+                    _id = item.Product.Id.ToString(),
+                    image = item.Product.Image,
+                    name = item.Product.Name,
+                    priceCents = (int)(item.Product.Price * 100),
+                    description = item.Product.Description,
+                    keywords = string.IsNullOrEmpty(item.Product.Keywords)
+                        ? new List<string>()
+                        : item.Product.Keywords.Split(',', System.StringSplitOptions.RemoveEmptyEntries).ToList(),
+                    rating = new RatingDto
+                    {
+                        stars = item.Product.RatingStars,
+                        count = item.Product.RatingCount
+                    }
+                },
+                deliveryOption = item.DeliveryOption != null ? new DeliveryOptionDto
+                {
+                    _id = item.DeliveryOption.Id.ToString(),
+                    name = item.DeliveryOption.Name,
+                    priceCents = item.DeliveryOption.PriceCents,
+                    estimatedDays = item.DeliveryOption.EstimatedDays,
+                    createdAt = item.DeliveryOption.CreatedAt,
+                    updatedAt = item.DeliveryOption.UpdatedAt
+                } : null,
+                createdAt = item.CreatedAt,
+                updatedAt = item.UpdatedAt
+            };
+        }
+    }
+}

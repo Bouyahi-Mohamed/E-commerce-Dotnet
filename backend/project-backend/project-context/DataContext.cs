@@ -26,5 +26,6 @@ namespace project_context
         public virtual DbSet<Order> Orders { get; set; }
         public virtual DbSet<OrderItem> OrderItems { get; set; }
         public virtual DbSet<ShippingAddress> ShippingAddresses { get; set; }
+        public virtual DbSet<DeliveryOption> DeliveryOptions { get; set; }
     }
 }

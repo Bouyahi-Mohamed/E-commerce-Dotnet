@@ -67,6 +67,35 @@ namespace projet_API.Migrations
                     b.ToTable("Customers");
                 });
 
+            modelBuilder.Entity("project_entities.DeliveryOption", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EstimatedDays")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PriceCents")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DeliveryOptions");
+                });
+
             modelBuilder.Entity("project_entities.Order", b =>
                 {
                     b.Property<int>("Id")
@@ -102,8 +131,11 @@ namespace projet_API.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("DateAdded")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("DeliveryOptionId")
+                        .HasColumnType("int");
 
                     b.Property<int?>("OrderId")
                         .HasColumnType("int");
@@ -114,7 +146,12 @@ namespace projet_API.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("DeliveryOptionId");
 
                     b.HasIndex("OrderId");
 
@@ -297,6 +334,10 @@ namespace projet_API.Migrations
 
             modelBuilder.Entity("project_entities.OrderItem", b =>
                 {
+                    b.HasOne("project_entities.DeliveryOption", "DeliveryOption")
+                        .WithMany()
+                        .HasForeignKey("DeliveryOptionId");
+
                     b.HasOne("project_entities.Order", "Order")
                         .WithMany("OrderItems")
                         .HasForeignKey("OrderId");
@@ -304,6 +345,8 @@ namespace projet_API.Migrations
                     b.HasOne("project_entities.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId");
+
+                    b.Navigation("DeliveryOption");
 
                     b.Navigation("Order");
 

@@ -40,10 +40,9 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var context = services.GetRequiredService<DataContext>();
-    // Ensure database is created if not exists, though migrations are better
-    // context.Database.EnsureCreated(); 
-    // Assuming context is set up via migrations, just seed
+    // Seed products and delivery options
     projet_API.Data.Seeder.Seed(context);
+    projet_API.Data.DeliveryOptionSeeder.Seed(context);
 }
 
 

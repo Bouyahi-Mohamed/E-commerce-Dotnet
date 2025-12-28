@@ -15,7 +15,13 @@ namespace project_entities
         public Order? Order { get; set; }
         
         public int Quantity { get; set; }
-        public DateTime DateAdded { get; set; } = DateTime.Now;
+        
+        public int? DeliveryOptionId { get; set; }
+        [ForeignKey("DeliveryOptionId")]
+        public DeliveryOption? DeliveryOption { get; set; }
+        
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public DateTime UpdatedAt { get; set; } = DateTime.Now;
 
         public decimal GetTotal()
         {
