@@ -93,6 +93,88 @@ namespace projet_API.Controllers
             return Ok(MapToCartItemDto(addedItem));
         }
 
+        [HttpPatch]
+        public async Task<ActionResult<CartItemResponseDto>> UpdateCartQuantity([FromBody] UpdateCartDto request)
+        {
+            if (!int.TryParse(request.id, out int cartItemId))
+            {
+                return BadRequest("Invalid cart item ID");
+            }
+
+            var cartItem = await _context.OrderItems
+                .Include(oi => oi.Product)
+                    .ThenInclude(p => p.Category)
+                .Include(oi => oi.DeliveryOption)
+                .FirstOrDefaultAsync(oi => oi.Id == cartItemId && oi.OrderId == null);
+
+            if (cartItem == null)
+            {
+                return NotFound("Cart item not found");
+            }
+
+            cartItem.Quantity = request.quantity;
+            cartItem.UpdatedAt = System.DateTime.Now;
+            await _context.SaveChangesAsync();
+
+            return Ok(MapToCartItemDto(cartItem));
+        }
+
+        [HttpDelete]
+        public async Task<ActionResult> DeleteCartItem([FromBody] DeleteCartDto request)
+        {
+            if (!int.TryParse(request.id, out int cartItemId))
+            {
+                return BadRequest("Invalid cart item ID");
+            }
+
+            var cartItem = await _context.OrderItems
+                .FirstOrDefaultAsync(oi => oi.Id == cartItemId && oi.OrderId == null);
+
+            if (cartItem == null)
+            {
+                return NotFound("Cart item not found");
+            }
+
+            _context.OrderItems.Remove(cartItem);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = "Item removed from cart" });
+        }
+
+        [HttpPatch("delivery")]
+        public async Task<ActionResult<CartItemResponseDto>> UpdateDeliveryOption([FromBody] UpdateDeliveryDto request)
+        {
+            if (!int.TryParse(request.id, out int cartItemId))
+            {
+                return BadRequest("Invalid cart item ID");
+            }
+
+            if (!int.TryParse(request.deliveryOption, out int deliveryOptionId))
+            {
+                return BadRequest("Invalid delivery option ID");
+            }
+
+            var cartItem = await _context.OrderItems
+                .Include(oi => oi.Product)
+                    .ThenInclude(p => p.Category)
+                .Include(oi => oi.DeliveryOption)
+                .FirstOrDefaultAsync(oi => oi.Id == cartItemId && oi.OrderId == null);
+
+            if (cartItem == null)
+            {
+                return NotFound("Cart item not found");
+            }
+
+            cartItem.DeliveryOptionId = deliveryOptionId;
+            cartItem.UpdatedAt = System.DateTime.Now;
+            await _context.SaveChangesAsync();
+
+            // Reload to get updated delivery option
+            await _context.Entry(cartItem).Reference(oi => oi.DeliveryOption).LoadAsync();
+
+            return Ok(MapToCartItemDto(cartItem));
+        }
+
         private CartItemResponseDto MapToCartItemDto(OrderItem item)
         {
             return new CartItemResponseDto

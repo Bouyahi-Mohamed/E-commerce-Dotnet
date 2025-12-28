@@ -39,4 +39,21 @@ namespace projet_API.DTOs
         public string product { get; set; }  // Product ID
         public int quantity { get; set; }
     }
+
+    public class UpdateCartDto
+    {
+        public string id { get; set; }  // Cart item ID
+        public int quantity { get; set; }
+    }
+
+    public class DeleteCartDto
+    {
+        public string id { get; set; }  // Cart item ID
+    }
+
+    public class UpdateDeliveryDto
+    {
+        public string id { get; set; }  // Cart item ID
+        public string deliveryOption { get; set; }  // Delivery option ID
+    }
 }
