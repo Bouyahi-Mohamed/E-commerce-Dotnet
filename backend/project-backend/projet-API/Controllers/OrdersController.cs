@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 
 namespace projet_API.Controllers
 {
@@ -22,8 +23,16 @@ namespace projet_API.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<ActionResult<OrderResponseDto>> PlaceOrder([FromBody] PlaceOrderDto request)
         {
+            // Get customerId from JWT token
+            var customerIdClaim = User.FindFirst("customerId")?.Value;
+            if (string.IsNullOrEmpty(customerIdClaim) || !int.TryParse(customerIdClaim, out int customerId))
+            {
+                return Unauthorized(new { message = "Invalid authentication token" });
+            }
+
             // Get all cart items (OrderItems where OrderId is null)
             var cartItems = await _context.OrderItems
                 .Where(oi => oi.OrderId == null)
@@ -40,7 +49,7 @@ namespace projet_API.Controllers
             // Create new order
             var order = new Order
             {
-                CustomerId = request.customerId,
+                CustomerId = customerId,
                 DateOrdered = DateTime.Now,
                 Complete = false,
                 TransactionId = Guid.NewGuid().ToString() // Generate unique transaction ID

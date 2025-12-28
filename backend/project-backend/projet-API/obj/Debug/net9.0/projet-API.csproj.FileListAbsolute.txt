@@ -170,3 +170,4 @@ D:\ds dotnet\backend\project-backend\projet-API\obj\Debug\net9.0\refint\projet-A
 D:\ds dotnet\backend\project-backend\projet-API\obj\Debug\net9.0\projet-API.pdb
 D:\ds dotnet\backend\project-backend\projet-API\obj\Debug\net9.0\projet-API.genruntimeconfig.cache
 D:\ds dotnet\backend\project-backend\projet-API\obj\Debug\net9.0\ref\projet-API.dll
+D:\ds dotnet\backend\project-backend\projet-API\bin\Debug\net9.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll

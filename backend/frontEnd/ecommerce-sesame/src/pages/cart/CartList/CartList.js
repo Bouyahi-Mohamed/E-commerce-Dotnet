@@ -9,6 +9,7 @@ import arrowDown from "../../../assets/icons/arrow-down.png";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import DeliveryOptions from "./DeliveryOptions";
+const token = localStorage.getItem("token");
 export default function CartList({ carts }) {
 
   // fetch delivery options from backend
@@ -16,7 +17,11 @@ export default function CartList({ carts }) {
 
   const fetchDeliveryOptions = async () => {
     try {
-      const options = await axios.get("http://localhost:5038/deliverOptions");
+      const options = await axios.get("http://localhost:5038/deliverOptions", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
       setDeliveryOptions(options.data);
     } catch (error) {
       console.error("Error fetching delivery options:", error);
@@ -58,6 +63,9 @@ export default function CartList({ carts }) {
     axios.patch(`http://localhost:5038/cart/`, {
       id: cart._id,
       quantity: cart.quantity + 1,
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     });
   };
   // handle decrease quantity
@@ -66,10 +74,16 @@ export default function CartList({ carts }) {
       axios.patch(`http://localhost:5038/cart/`, {
         id: cart._id,
         quantity: cart.quantity - 1,
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       });
     } else {
       axios.delete(`http://localhost:5038/cart/`, {
         data: { id: cart._id },
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       });
     }
   };
@@ -78,6 +92,9 @@ export default function CartList({ carts }) {
   const handleDeleteItem = (cart) => {
     axios.delete(`http://localhost:5038/cart/`, {
       data: { id: cart._id },
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     });
   };
 
