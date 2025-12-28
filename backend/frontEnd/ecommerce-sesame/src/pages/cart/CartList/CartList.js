@@ -16,7 +16,7 @@ export default function CartList({ carts }) {
 
   const fetchDeliveryOptions = async () => {
     try {
-      const options = await axios.get("http://localhost:5000/deliverOptions");
+      const options = await axios.get("http://localhost:5038/deliverOptions");
       setDeliveryOptions(options.data);
     } catch (error) {
       console.error("Error fetching delivery options:", error);
@@ -55,7 +55,7 @@ export default function CartList({ carts }) {
 
   // handle increase quantity
   const handleIncreaseQuantity = (cart) => {
-    axios.patch(`http://localhost:5000/cart/`, {
+    axios.patch(`http://localhost:5038/cart/`, {
       id: cart._id,
       quantity: cart.quantity + 1,
     });
@@ -63,12 +63,12 @@ export default function CartList({ carts }) {
   // handle decrease quantity
   const handleDecreaseQuantity = (cart) => {
     if (cart.quantity > 1) {
-      axios.patch(`http://localhost:5000/cart/`, {
+      axios.patch(`http://localhost:5038/cart/`, {
         id: cart._id,
         quantity: cart.quantity - 1,
       });
     } else {
-      axios.delete(`http://localhost:5000/cart/`, {
+      axios.delete(`http://localhost:5038/cart/`, {
         data: { id: cart._id },
       });
     }
@@ -76,7 +76,7 @@ export default function CartList({ carts }) {
 
   // handle delete item
   const handleDeleteItem = (cart) => {
-    axios.delete(`http://localhost:5000/cart/`, {
+    axios.delete(`http://localhost:5038/cart/`, {
       data: { id: cart._id },
     });
   };

@@ -16,7 +16,7 @@ export default function ProductDetails({ carts }) {
   // function to handle add to cart
   const handleAddToCart = async (product, quantity) => {
     try {
-      await axios.post('http://localhost:5000/cart/', { product: product._id, quantity });
+      await axios.post('http://localhost:5038/cart/', { product: product._id, quantity });
       alert('Product added to cart');
     } catch (error) {
       console.error('Error adding product to cart:', error);

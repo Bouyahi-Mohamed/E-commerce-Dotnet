@@ -9,7 +9,7 @@ export default function DeliveryOptions({ deliveryOptions, cart }) {
         <div className={styles["delivery-option"]} key={option._id}
         onClick={async () => {
           try {
-            await axios.patch(`http://localhost:5000/cart/delivery`, {
+            await axios.patch(`http://localhost:5038/cart/delivery`, {
               id: cart._id,
               deliveryOption: option._id,
             });

@@ -38,7 +38,7 @@ function App() {
     const [carts, setCarts] = useState([]);
   const fetchCarts = async () => {
             try {
-              const carts = await axios.get('http://localhost:5000/cart/');
+              const carts = await axios.get('http://localhost:5038/cart/');
               setCarts(carts.data);
             } catch (error) {
               console.error("Error fetching carts:", error);
