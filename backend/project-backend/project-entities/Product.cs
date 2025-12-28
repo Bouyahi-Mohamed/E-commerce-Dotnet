@@ -10,11 +10,10 @@ namespace project_entities
         public string Name { get; set; }
         public string Description { get; set; } = "";
         
-        public int RatingId { get; set; }
-        [ForeignKey("RatingId")]
-        public Rating RateStar { get; set; }
+        // Changing simple int Rate to detailed rating fields
+        public double RatingStars { get; set; }
+        public int RatingCount { get; set; }
         
-        public int Rate { get; set; }
         public decimal Price { get; set; }
 
         public int CategoryId { get; set; }
@@ -23,5 +22,8 @@ namespace project_entities
 
         public int Stock { get; set; }
         public bool IsSolde { get; set; }
+        
+        // Storing keywords as comma-separated string or handling via DTO
+        public string Keywords { get; set; }
     }
 }

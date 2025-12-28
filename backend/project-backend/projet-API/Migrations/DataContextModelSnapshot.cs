@@ -145,6 +145,10 @@ namespace projet_API.Migrations
                     b.Property<bool>("IsSolde")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Keywords")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -152,11 +156,11 @@ namespace projet_API.Migrations
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("Rate")
+                    b.Property<int>("RatingCount")
                         .HasColumnType("int");
 
-                    b.Property<int>("RatingId")
-                        .HasColumnType("int");
+                    b.Property<double>("RatingStars")
+                        .HasColumnType("float");
 
                     b.Property<int>("Stock")
                         .HasColumnType("int");
@@ -164,8 +168,6 @@ namespace projet_API.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
-
-                    b.HasIndex("RatingId");
 
                     b.ToTable("Products");
                 });
@@ -316,15 +318,7 @@ namespace projet_API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("project_entities.Rating", "RateStar")
-                        .WithMany()
-                        .HasForeignKey("RatingId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.Navigation("Category");
-
-                    b.Navigation("RateStar");
                 });
 
             modelBuilder.Entity("project_entities.ShippingAddress", b =>
