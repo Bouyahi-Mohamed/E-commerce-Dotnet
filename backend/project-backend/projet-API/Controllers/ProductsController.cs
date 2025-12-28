@@ -27,7 +27,7 @@ namespace projet_API.Controllers
 
             var productDtos = products.Select(p => new ProductResponseDto
             {
-                _id = p.Id.ToString(), // Or map actual ID if persistent
+                _id = p.Id.ToString(),
                 image = p.Image,
                 name = p.Name,
                 description = p.Description,
@@ -40,11 +40,44 @@ namespace projet_API.Controllers
                 keywords = string.IsNullOrEmpty(p.Keywords) 
                             ? new List<string>() 
                             : p.Keywords.Split(',', System.StringSplitOptions.RemoveEmptyEntries).ToList(),
-                type = p.Category != null ? p.Category.Name : null, // Assuming mapping if Category exists, or user JSON "type" which was "clothing"
-                sizeChartLink = "images/clothing-size-chart.png" // Hardcoded for now or based on category
+                type = p.Category != null ? p.Category.Name : null,
+                sizeChartLink = "images/clothing-size-chart.png"
             }).ToList();
 
             return Ok(productDtos);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<ProductResponseDto>> GetProduct(int id)
+        {
+            var product = await _context.Products.Include(p => p.Category)
+                                                  .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            var productDto = new ProductResponseDto
+            {
+                _id = product.Id.ToString(),
+                image = product.Image,
+                name = product.Name,
+                description = product.Description,
+                rating = new RatingDto
+                {
+                    stars = product.RatingStars,
+                    count = product.RatingCount
+                },
+                priceCents = (int)(product.Price * 100),
+                keywords = string.IsNullOrEmpty(product.Keywords)
+                            ? new List<string>()
+                            : product.Keywords.Split(',', System.StringSplitOptions.RemoveEmptyEntries).ToList(),
+                type = product.Category != null ? product.Category.Name : null,
+                sizeChartLink = "images/clothing-size-chart.png"
+            };
+
+            return Ok(productDto);
         }
     }
 }
